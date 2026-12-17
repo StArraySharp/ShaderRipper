@@ -153,6 +153,12 @@ public interface IShaderLabVisitor<Result> : IParseTreeVisitor<Result> {
 	/// <return>The visitor result.</return>
 	Result VisitPassBlock([NotNull] ShaderLabParser.PassBlockContext context);
 	/// <summary>
+	/// Visit a parse tree produced by <see cref="ShaderLabParser.grabPassBlock"/>.
+	/// </summary>
+	/// <param name="context">The parse tree.</param>
+	/// <return>The visitor result.</return>
+	Result VisitGrabPassBlock([NotNull] ShaderLabParser.GrabPassBlockContext context);
+	/// <summary>
 	/// Visit a parse tree produced by <see cref="ShaderLabParser.passBody"/>.
 	/// </summary>
 	/// <param name="context">The parse tree.</param>

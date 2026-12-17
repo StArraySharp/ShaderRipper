@@ -132,6 +132,7 @@ subShaderItem
     : tagsBlock
     | lodDecl
     | passBlock
+    | grabPassBlock
     | usePassDecl
     | subShaderBlock
     | SEMI
@@ -160,6 +161,10 @@ lodDecl
 
 passBlock
     : PASS LBRACE passBody RBRACE
+    ;
+
+grabPassBlock
+    : GRABPASS LBRACE stringLiteral? tagsBlock* RBRACE
     ;
 
 passBody
@@ -258,6 +263,7 @@ PROPERTIES   : 'Properties' ;
 SUBSHADER    : 'SubShader' ;
 CATEGORY     : 'Category' ;
 PASS         : 'Pass' ;
+GRABPASS     : 'GrabPass' ;
 TAGS         : 'Tags' ;
 LOD          : 'LOD' ;
 NAME         : 'Name' ;

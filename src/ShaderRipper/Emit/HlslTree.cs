@@ -24,6 +24,7 @@ namespace ShaderRipper.Emit
             public string Kind = "decl";
             public string Text = "";
             public string Name = "";
+            public int StartLine;
             /// <summary>cbuffer register when the tree names one, -1 otherwise.</summary>
             public int Register = -1;
         }
@@ -58,7 +59,7 @@ namespace ShaderRipper.Emit
 
             foreach (var child in tree.children.OfType<HlslParser.ExternalItemContext>())
             {
-                var it = new Item();
+                var it = new Item { StartLine = child.Start.Line - 1 };
                 if (child.ppLine() != null)
                 {
                     it.Kind = "pp";

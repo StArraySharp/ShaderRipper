@@ -33,6 +33,61 @@ public class ShaderLabCheckTests
             .And.Contain("#else\n            #define _SHADERRIPPER_VARIANT_BODY 0"));
     }
 
+    [TestCase(1)]
+    [TestCase(2)]
+    public void LargeVariantChainChoosesTheSmallerStageOutput(int copies)
+    {
+        var chain = new ShaderLab.VariantChain();
+        for (int i = 0; i < 160 * copies; i++)
+        {
+            chain.Guards.Add($"defined(VARIANT_{i})");
+            string vertex = $"float4 vert(float4 vertex : POSITION) : SV_Position {{ return vertex + {i / 80 % 2}.0; }}";
+            string fragment = $"float4 frag() : SV_Target {{ return {i % 80}.0; }}";
+            chain.Bodies.Add(string.Join('\n', "#include \"UnityCG.cginc\"", vertex,
+                "// " + new string('x', 160), fragment));
+        }
+        var sub = new ShaderLab.SubShaderText
+        {
+            Passes = [new ShaderLab.PassText { Chains = [chain] }],
+        };
+
+        string shader = ShaderLab.Wrap("Test/SharedStages", "", [sub], []);
+
+        Assert.That(shader.Split("float4 vert(").Length - 1, Is.EqualTo(2));
+        Assert.That(shader.Split("float4 frag(").Length - 1, Is.EqualTo(80));
+        int last = 160 * copies - 1;
+        Assert.That(shader, Does.Contain($"#elif defined(VARIANT_{last})\n            #define _SHADERRIPPER_VARIANT_INDEX {last}")
+            .And.Contain("#else\n            #define _SHADERRIPPER_VARIANT_INDEX 0"));
+        Assert.That(ShaderLab.Check(shader), Is.Empty);
+    }
+
+    [Test]
+    public void WrapKeepsUnnamedAndNamedGrabPassesInOrder()
+    {
+        var sub = new ShaderLab.SubShaderText
+        {
+            Passes =
+            [
+                new ShaderLab.PassText { Kind = ShaderPassKind.GrabPass },
+                new ShaderLab.PassText { Name = "Draw" },
+                new ShaderLab.PassText { Kind = ShaderPassKind.GrabPass, GrabTextureName = "_ScreenCopy" },
+                new ShaderLab.PassText { Kind = ShaderPassKind.UsePass, UsePassName = "Other/FORWARD" },
+            ],
+        };
+
+        string shader = ShaderLab.Wrap("Test/Grab", "", [sub], []);
+
+        int first = shader.IndexOf("GrabPass { }", StringComparison.Ordinal);
+        int draw = shader.IndexOf("Name \"Draw\"", StringComparison.Ordinal);
+        int second = shader.IndexOf("GrabPass { \"_ScreenCopy\" }", StringComparison.Ordinal);
+        int use = shader.IndexOf("UsePass \"Other/FORWARD\"", StringComparison.Ordinal);
+        Assert.That(first, Is.GreaterThanOrEqualTo(0));
+        Assert.That(draw, Is.GreaterThan(first));
+        Assert.That(second, Is.GreaterThan(draw));
+        Assert.That(use, Is.GreaterThan(second));
+        Assert.That(ShaderLab.Check(shader), Is.Empty);
+    }
+
     private static Property Prop(string name, int type = 0, int dim = 0,
                                  string texture = "", float[] value = null, int flags = 0) =>
         new()

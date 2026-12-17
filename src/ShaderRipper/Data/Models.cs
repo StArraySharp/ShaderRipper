@@ -131,6 +131,9 @@ namespace ShaderRipper.Data
     internal sealed class Pass
     {
         public string StateName = "";
+        public ShaderPassKind Kind;
+        public string GrabTextureName = "";
+        public string UsePassName = "";
         public List<(string k, string v)> Tags = new List<(string, string)>();
 
         /// <summary>

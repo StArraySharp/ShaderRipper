@@ -105,6 +105,9 @@ namespace ShaderRipper
     {
         /// <summary><c>m_State.m_Name</c>, e.g. <c>Default</c>.</summary>
         public string Name = "";
+        public ShaderPassKind Kind;
+        public string GrabTextureName = "";
+        public string UsePassName = "";
 
         public List<(string k, string v)> Tags = new();
 
@@ -145,6 +148,14 @@ namespace ShaderRipper
 
         /// <summary>Sub-program state: blob index and the keywords it was compiled with.</summary>
         public List<ShaderSubProgramInfo> SubPrograms = new();
+    }
+
+    /// <summary>Pass types in a serialized Unity shader.</summary>
+    public enum ShaderPassKind
+    {
+        Pass = 0,
+        UsePass = 1,
+        GrabPass = 2,
     }
 
     /// <summary>One render target's blend state.</summary>
@@ -409,6 +420,9 @@ namespace ShaderRipper
                     var pass = new Pass
                     {
                         StateName = pi.Name ?? "",
+                        Kind = pi.Kind,
+                        GrabTextureName = pi.GrabTextureName ?? "",
+                        UsePassName = pi.UsePassName ?? "",
                         StateLines = pi.StateLines ?? new List<string>(),
                         ZClip = pi.ZClip, ZTest = pi.ZTest, ZWrite = pi.ZWrite, Culling = pi.Culling,
                         OffsetFactor = pi.OffsetFactor, OffsetUnits = pi.OffsetUnits,

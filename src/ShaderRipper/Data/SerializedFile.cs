@@ -604,7 +604,12 @@ namespace ShaderRipper.Data
 
         private static Pass MapPass(Dictionary<string, object> p)
         {
-            var o = new Pass();
+            var o = new Pass
+            {
+                Kind = (ShaderPassKind)Int(p, "m_Type"),
+                GrabTextureName = Str(p, "m_TextureName"),
+                UsePassName = Str(p, "m_UseName"),
+            };
             if (p.TryGetValue("m_State", out var st) && st is Dictionary<string, object> stt)
             {
                 o.StateName = Str(stt, "m_Name");

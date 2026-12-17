@@ -38,43 +38,43 @@ public partial class ShaderLabParser : Parser {
 	protected static PredictionContextCache sharedContextCache = new PredictionContextCache();
 	public const int
 		PROGRAM_BODY=1, SHADER=2, PROPERTIES=3, SUBSHADER=4, CATEGORY=5, PASS=6, 
-		TAGS=7, LOD=8, NAME=9, FALLBACK=10, CUSTOMEDITOR=11, DEPENDENCY=12, USEPASS=13, 
-		LINE_COMMENT=14, BLOCK_COMMENT=15, WS=16, STRING=17, TEXTYPE=18, NUMBER=19, 
-		IDENT=20, LBRACE=21, RBRACE=22, LPAREN=23, RPAREN=24, LBRACK=25, RBRACK=26, 
-		COMMA=27, ASSIGN=28, SEMI=29;
+		GRABPASS=7, TAGS=8, LOD=9, NAME=10, FALLBACK=11, CUSTOMEDITOR=12, DEPENDENCY=13, 
+		USEPASS=14, LINE_COMMENT=15, BLOCK_COMMENT=16, WS=17, STRING=18, TEXTYPE=19, 
+		NUMBER=20, IDENT=21, LBRACE=22, RBRACE=23, LPAREN=24, RPAREN=25, LBRACK=26, 
+		RBRACK=27, COMMA=28, ASSIGN=29, SEMI=30;
 	public const int
 		RULE_shader = 0, RULE_stringLiteral = 1, RULE_shaderBody = 2, RULE_shaderItem = 3, 
 		RULE_propertiesBlock = 4, RULE_propertyDecl = 5, RULE_propertyAttribute = 6, 
 		RULE_propertyName = 7, RULE_propertyType = 8, RULE_propertyValue = 9, 
 		RULE_valueList = 10, RULE_valueToken = 11, RULE_subShaderBlock = 12, RULE_subShaderBody = 13, 
 		RULE_subShaderItem = 14, RULE_categoryBlock = 15, RULE_tagsBlock = 16, 
-		RULE_tagPair = 17, RULE_lodDecl = 18, RULE_passBlock = 19, RULE_passBody = 20, 
-		RULE_passItem = 21, RULE_nameDecl = 22, RULE_renderState = 23, RULE_blockStateEntry = 24, 
-		RULE_blockStateKey = 25, RULE_renderStateKey = 26, RULE_renderStateValue = 27, 
-		RULE_programBlock = 28, RULE_fallbackDecl = 29, RULE_customEditorDecl = 30, 
-		RULE_dependencyDecl = 31, RULE_usePassDecl = 32;
+		RULE_tagPair = 17, RULE_lodDecl = 18, RULE_passBlock = 19, RULE_grabPassBlock = 20, 
+		RULE_passBody = 21, RULE_passItem = 22, RULE_nameDecl = 23, RULE_renderState = 24, 
+		RULE_blockStateEntry = 25, RULE_blockStateKey = 26, RULE_renderStateKey = 27, 
+		RULE_renderStateValue = 28, RULE_programBlock = 29, RULE_fallbackDecl = 30, 
+		RULE_customEditorDecl = 31, RULE_dependencyDecl = 32, RULE_usePassDecl = 33;
 	public static readonly string[] ruleNames = {
 		"shader", "stringLiteral", "shaderBody", "shaderItem", "propertiesBlock", 
 		"propertyDecl", "propertyAttribute", "propertyName", "propertyType", "propertyValue", 
 		"valueList", "valueToken", "subShaderBlock", "subShaderBody", "subShaderItem", 
-		"categoryBlock", "tagsBlock", "tagPair", "lodDecl", "passBlock", "passBody", 
-		"passItem", "nameDecl", "renderState", "blockStateEntry", "blockStateKey", 
-		"renderStateKey", "renderStateValue", "programBlock", "fallbackDecl", 
-		"customEditorDecl", "dependencyDecl", "usePassDecl"
+		"categoryBlock", "tagsBlock", "tagPair", "lodDecl", "passBlock", "grabPassBlock", 
+		"passBody", "passItem", "nameDecl", "renderState", "blockStateEntry", 
+		"blockStateKey", "renderStateKey", "renderStateValue", "programBlock", 
+		"fallbackDecl", "customEditorDecl", "dependencyDecl", "usePassDecl"
 	};
 
 	private static readonly string[] _LiteralNames = {
 		null, null, "'Shader'", "'Properties'", "'SubShader'", "'Category'", "'Pass'", 
-		"'Tags'", "'LOD'", "'Name'", "'Fallback'", "'CustomEditor'", "'Dependency'", 
-		"'UsePass'", null, null, null, null, null, null, null, "'{'", "'}'", "'('", 
-		"')'", "'['", "']'", "','", "'='", "';'"
+		"'GrabPass'", "'Tags'", "'LOD'", "'Name'", "'Fallback'", "'CustomEditor'", 
+		"'Dependency'", "'UsePass'", null, null, null, null, null, null, null, 
+		"'{'", "'}'", "'('", "')'", "'['", "']'", "','", "'='", "';'"
 	};
 	private static readonly string[] _SymbolicNames = {
 		null, "PROGRAM_BODY", "SHADER", "PROPERTIES", "SUBSHADER", "CATEGORY", 
-		"PASS", "TAGS", "LOD", "NAME", "FALLBACK", "CUSTOMEDITOR", "DEPENDENCY", 
-		"USEPASS", "LINE_COMMENT", "BLOCK_COMMENT", "WS", "STRING", "TEXTYPE", 
-		"NUMBER", "IDENT", "LBRACE", "RBRACE", "LPAREN", "RPAREN", "LBRACK", "RBRACK", 
-		"COMMA", "ASSIGN", "SEMI"
+		"PASS", "GRABPASS", "TAGS", "LOD", "NAME", "FALLBACK", "CUSTOMEDITOR", 
+		"DEPENDENCY", "USEPASS", "LINE_COMMENT", "BLOCK_COMMENT", "WS", "STRING", 
+		"TEXTYPE", "NUMBER", "IDENT", "LBRACE", "RBRACE", "LPAREN", "RPAREN", 
+		"LBRACK", "RBRACK", "COMMA", "ASSIGN", "SEMI"
 	};
 	public static readonly IVocabulary DefaultVocabulary = new Vocabulary(_LiteralNames, _SymbolicNames);
 
@@ -139,17 +139,17 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 66;
-			Match(SHADER);
-			State = 67;
-			stringLiteral();
 			State = 68;
-			Match(LBRACE);
+			Match(SHADER);
 			State = 69;
-			shaderBody();
+			stringLiteral();
 			State = 70;
-			Match(RBRACE);
+			Match(LBRACE);
 			State = 71;
+			shaderBody();
+			State = 72;
+			Match(RBRACE);
+			State = 73;
 			Match(Eof);
 			}
 		}
@@ -186,7 +186,7 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 73;
+			State = 75;
 			Match(STRING);
 			}
 		}
@@ -229,17 +229,17 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 78;
+			State = 80;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
-			while ((((_la) & ~0x3f) == 0 && ((1L << _la) & 536878136L) != 0)) {
+			while ((((_la) & ~0x3f) == 0 && ((1L << _la) & 1073756216L) != 0)) {
 				{
 				{
-				State = 75;
+				State = 77;
 				shaderItem();
 				}
 				}
-				State = 80;
+				State = 82;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 			}
@@ -294,55 +294,55 @@ public partial class ShaderLabParser : Parser {
 		ShaderItemContext _localctx = new ShaderItemContext(Context, State);
 		EnterRule(_localctx, 6, RULE_shaderItem);
 		try {
-			State = 88;
+			State = 90;
 			ErrorHandler.Sync(this);
 			switch (TokenStream.LA(1)) {
 			case PROPERTIES:
 				EnterOuterAlt(_localctx, 1);
 				{
-				State = 81;
+				State = 83;
 				propertiesBlock();
 				}
 				break;
 			case SUBSHADER:
 				EnterOuterAlt(_localctx, 2);
 				{
-				State = 82;
+				State = 84;
 				subShaderBlock();
 				}
 				break;
 			case CATEGORY:
 				EnterOuterAlt(_localctx, 3);
 				{
-				State = 83;
+				State = 85;
 				categoryBlock();
 				}
 				break;
 			case FALLBACK:
 				EnterOuterAlt(_localctx, 4);
 				{
-				State = 84;
+				State = 86;
 				fallbackDecl();
 				}
 				break;
 			case CUSTOMEDITOR:
 				EnterOuterAlt(_localctx, 5);
 				{
-				State = 85;
+				State = 87;
 				customEditorDecl();
 				}
 				break;
 			case DEPENDENCY:
 				EnterOuterAlt(_localctx, 6);
 				{
-				State = 86;
+				State = 88;
 				dependencyDecl();
 				}
 				break;
 			case SEMI:
 				EnterOuterAlt(_localctx, 7);
 				{
-				State = 87;
+				State = 89;
 				Match(SEMI);
 				}
 				break;
@@ -392,25 +392,25 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 90;
+			State = 92;
 			Match(PROPERTIES);
-			State = 91;
+			State = 93;
 			Match(LBRACE);
-			State = 95;
+			State = 97;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
 			while (_la==IDENT || _la==LBRACK) {
 				{
 				{
-				State = 92;
+				State = 94;
 				propertyDecl();
 				}
 				}
-				State = 97;
+				State = 99;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 			}
-			State = 98;
+			State = 100;
 			Match(RBRACE);
 			}
 		}
@@ -469,35 +469,35 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 103;
+			State = 105;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
 			while (_la==LBRACK) {
 				{
 				{
-				State = 100;
+				State = 102;
 				propertyAttribute();
 				}
 				}
-				State = 105;
+				State = 107;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 			}
-			State = 106;
-			propertyName();
-			State = 107;
-			Match(LPAREN);
 			State = 108;
-			stringLiteral();
+			propertyName();
 			State = 109;
-			Match(COMMA);
+			Match(LPAREN);
 			State = 110;
-			propertyType();
+			stringLiteral();
 			State = 111;
-			Match(RPAREN);
+			Match(COMMA);
 			State = 112;
-			Match(ASSIGN);
+			propertyType();
 			State = 113;
+			Match(RPAREN);
+			State = 114;
+			Match(ASSIGN);
+			State = 115;
 			propertyValue();
 			}
 		}
@@ -536,11 +536,11 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 115;
-			Match(LBRACK);
-			State = 116;
-			Match(IDENT);
 			State = 117;
+			Match(LBRACK);
+			State = 118;
+			Match(IDENT);
+			State = 119;
 			Match(RBRACK);
 			}
 		}
@@ -577,7 +577,7 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 119;
+			State = 121;
 			Match(IDENT);
 			}
 		}
@@ -619,31 +619,31 @@ public partial class ShaderLabParser : Parser {
 		EnterRule(_localctx, 16, RULE_propertyType);
 		int _la;
 		try {
-			State = 129;
+			State = 131;
 			ErrorHandler.Sync(this);
 			switch (TokenStream.LA(1)) {
 			case TEXTYPE:
 				EnterOuterAlt(_localctx, 1);
 				{
-				State = 121;
+				State = 123;
 				Match(TEXTYPE);
 				}
 				break;
 			case IDENT:
 				EnterOuterAlt(_localctx, 2);
 				{
-				State = 122;
+				State = 124;
 				Match(IDENT);
-				State = 127;
+				State = 129;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 				if (_la==LPAREN) {
 					{
-					State = 123;
-					Match(LPAREN);
-					State = 124;
-					valueList();
 					State = 125;
+					Match(LPAREN);
+					State = 126;
+					valueList();
+					State = 127;
 					Match(RPAREN);
 					}
 				}
@@ -697,57 +697,57 @@ public partial class ShaderLabParser : Parser {
 		PropertyValueContext _localctx = new PropertyValueContext(Context, State);
 		EnterRule(_localctx, 18, RULE_propertyValue);
 		try {
-			State = 147;
+			State = 149;
 			ErrorHandler.Sync(this);
 			switch ( Interpreter.AdaptivePredict(TokenStream,6,Context) ) {
 			case 1:
 				EnterOuterAlt(_localctx, 1);
 				{
-				State = 131;
-				Match(LPAREN);
-				State = 132;
-				valueList();
 				State = 133;
-				Match(RPAREN);
+				Match(LPAREN);
 				State = 134;
-				Match(LBRACE);
+				valueList();
 				State = 135;
+				Match(RPAREN);
+				State = 136;
+				Match(LBRACE);
+				State = 137;
 				Match(RBRACE);
 				}
 				break;
 			case 2:
 				EnterOuterAlt(_localctx, 2);
 				{
-				State = 137;
-				Match(LPAREN);
-				State = 138;
-				valueList();
 				State = 139;
+				Match(LPAREN);
+				State = 140;
+				valueList();
+				State = 141;
 				Match(RPAREN);
 				}
 				break;
 			case 3:
 				EnterOuterAlt(_localctx, 3);
 				{
-				State = 141;
-				stringLiteral();
-				State = 142;
-				Match(LBRACE);
 				State = 143;
+				stringLiteral();
+				State = 144;
+				Match(LBRACE);
+				State = 145;
 				Match(RBRACE);
 				}
 				break;
 			case 4:
 				EnterOuterAlt(_localctx, 4);
 				{
-				State = 145;
+				State = 147;
 				stringLiteral();
 				}
 				break;
 			case 5:
 				EnterOuterAlt(_localctx, 5);
 				{
-				State = 146;
+				State = 148;
 				valueToken();
 				}
 				break;
@@ -796,21 +796,21 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 149;
+			State = 151;
 			valueToken();
-			State = 154;
+			State = 156;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
 			while (_la==COMMA) {
 				{
 				{
-				State = 150;
+				State = 152;
 				Match(COMMA);
-				State = 151;
+				State = 153;
 				valueToken();
 				}
 				}
-				State = 156;
+				State = 158;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 			}
@@ -850,31 +850,31 @@ public partial class ShaderLabParser : Parser {
 		ValueTokenContext _localctx = new ValueTokenContext(Context, State);
 		EnterRule(_localctx, 22, RULE_valueToken);
 		try {
-			State = 162;
+			State = 164;
 			ErrorHandler.Sync(this);
 			switch (TokenStream.LA(1)) {
 			case IDENT:
 				EnterOuterAlt(_localctx, 1);
 				{
-				State = 157;
+				State = 159;
 				Match(IDENT);
 				}
 				break;
 			case NUMBER:
 				EnterOuterAlt(_localctx, 2);
 				{
-				State = 158;
+				State = 160;
 				Match(NUMBER);
 				}
 				break;
 			case LBRACK:
 				EnterOuterAlt(_localctx, 3);
 				{
-				State = 159;
-				Match(LBRACK);
-				State = 160;
-				Match(IDENT);
 				State = 161;
+				Match(LBRACK);
+				State = 162;
+				Match(IDENT);
+				State = 163;
 				Match(RBRACK);
 				}
 				break;
@@ -920,13 +920,13 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 164;
-			Match(SUBSHADER);
-			State = 165;
-			Match(LBRACE);
 			State = 166;
-			subShaderBody();
+			Match(SUBSHADER);
 			State = 167;
+			Match(LBRACE);
+			State = 168;
+			subShaderBody();
+			State = 169;
 			Match(RBRACE);
 			}
 		}
@@ -969,17 +969,17 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 172;
+			State = 174;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
-			while ((((_la) & ~0x3f) == 0 && ((1L << _la) & 536879568L) != 0)) {
+			while ((((_la) & ~0x3f) == 0 && ((1L << _la) & 1073759184L) != 0)) {
 				{
 				{
-				State = 169;
+				State = 171;
 				subShaderItem();
 				}
 				}
-				State = 174;
+				State = 176;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 			}
@@ -1006,6 +1006,9 @@ public partial class ShaderLabParser : Parser {
 		[System.Diagnostics.DebuggerNonUserCode] public PassBlockContext passBlock() {
 			return GetRuleContext<PassBlockContext>(0);
 		}
+		[System.Diagnostics.DebuggerNonUserCode] public GrabPassBlockContext grabPassBlock() {
+			return GetRuleContext<GrabPassBlockContext>(0);
+		}
 		[System.Diagnostics.DebuggerNonUserCode] public UsePassDeclContext usePassDecl() {
 			return GetRuleContext<UsePassDeclContext>(0);
 		}
@@ -1031,48 +1034,55 @@ public partial class ShaderLabParser : Parser {
 		SubShaderItemContext _localctx = new SubShaderItemContext(Context, State);
 		EnterRule(_localctx, 28, RULE_subShaderItem);
 		try {
-			State = 181;
+			State = 184;
 			ErrorHandler.Sync(this);
 			switch (TokenStream.LA(1)) {
 			case TAGS:
 				EnterOuterAlt(_localctx, 1);
 				{
-				State = 175;
+				State = 177;
 				tagsBlock();
 				}
 				break;
 			case LOD:
 				EnterOuterAlt(_localctx, 2);
 				{
-				State = 176;
+				State = 178;
 				lodDecl();
 				}
 				break;
 			case PASS:
 				EnterOuterAlt(_localctx, 3);
 				{
-				State = 177;
+				State = 179;
 				passBlock();
 				}
 				break;
-			case USEPASS:
+			case GRABPASS:
 				EnterOuterAlt(_localctx, 4);
 				{
-				State = 178;
+				State = 180;
+				grabPassBlock();
+				}
+				break;
+			case USEPASS:
+				EnterOuterAlt(_localctx, 5);
+				{
+				State = 181;
 				usePassDecl();
 				}
 				break;
 			case SUBSHADER:
-				EnterOuterAlt(_localctx, 5);
+				EnterOuterAlt(_localctx, 6);
 				{
-				State = 179;
+				State = 182;
 				subShaderBlock();
 				}
 				break;
 			case SEMI:
-				EnterOuterAlt(_localctx, 6);
+				EnterOuterAlt(_localctx, 7);
 				{
-				State = 180;
+				State = 183;
 				Match(SEMI);
 				}
 				break;
@@ -1118,13 +1128,13 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 183;
-			Match(CATEGORY);
-			State = 184;
-			Match(LBRACE);
-			State = 185;
-			subShaderBody();
 			State = 186;
+			Match(CATEGORY);
+			State = 187;
+			Match(LBRACE);
+			State = 188;
+			subShaderBody();
+			State = 189;
 			Match(RBRACE);
 			}
 		}
@@ -1170,25 +1180,25 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 188;
+			State = 191;
 			Match(TAGS);
-			State = 189;
+			State = 192;
 			Match(LBRACE);
-			State = 193;
+			State = 196;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
 			while (_la==STRING) {
 				{
 				{
-				State = 190;
+				State = 193;
 				tagPair();
 				}
 				}
-				State = 195;
+				State = 198;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 			}
-			State = 196;
+			State = 199;
 			Match(RBRACE);
 			}
 		}
@@ -1231,11 +1241,11 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 198;
+			State = 201;
 			stringLiteral();
-			State = 199;
+			State = 202;
 			Match(ASSIGN);
-			State = 200;
+			State = 203;
 			stringLiteral();
 			}
 		}
@@ -1273,9 +1283,9 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 202;
+			State = 205;
 			Match(LOD);
-			State = 203;
+			State = 206;
 			Match(NUMBER);
 			}
 		}
@@ -1317,13 +1327,90 @@ public partial class ShaderLabParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 205;
-			Match(PASS);
-			State = 206;
-			Match(LBRACE);
-			State = 207;
-			passBody();
 			State = 208;
+			Match(PASS);
+			State = 209;
+			Match(LBRACE);
+			State = 210;
+			passBody();
+			State = 211;
+			Match(RBRACE);
+			}
+		}
+		catch (RecognitionException re) {
+			_localctx.exception = re;
+			ErrorHandler.ReportError(this, re);
+			ErrorHandler.Recover(this, re);
+		}
+		finally {
+			ExitRule();
+		}
+		return _localctx;
+	}
+
+	public partial class GrabPassBlockContext : ParserRuleContext {
+		[System.Diagnostics.DebuggerNonUserCode] public ITerminalNode GRABPASS() { return GetToken(ShaderLabParser.GRABPASS, 0); }
+		[System.Diagnostics.DebuggerNonUserCode] public ITerminalNode LBRACE() { return GetToken(ShaderLabParser.LBRACE, 0); }
+		[System.Diagnostics.DebuggerNonUserCode] public ITerminalNode RBRACE() { return GetToken(ShaderLabParser.RBRACE, 0); }
+		[System.Diagnostics.DebuggerNonUserCode] public StringLiteralContext stringLiteral() {
+			return GetRuleContext<StringLiteralContext>(0);
+		}
+		[System.Diagnostics.DebuggerNonUserCode] public TagsBlockContext[] tagsBlock() {
+			return GetRuleContexts<TagsBlockContext>();
+		}
+		[System.Diagnostics.DebuggerNonUserCode] public TagsBlockContext tagsBlock(int i) {
+			return GetRuleContext<TagsBlockContext>(i);
+		}
+		public GrabPassBlockContext(ParserRuleContext parent, int invokingState)
+			: base(parent, invokingState)
+		{
+		}
+		public override int RuleIndex { get { return RULE_grabPassBlock; } }
+		[System.Diagnostics.DebuggerNonUserCode]
+		public override TResult Accept<TResult>(IParseTreeVisitor<TResult> visitor) {
+			IShaderLabVisitor<TResult> typedVisitor = visitor as IShaderLabVisitor<TResult>;
+			if (typedVisitor != null) return typedVisitor.VisitGrabPassBlock(this);
+			else return visitor.VisitChildren(this);
+		}
+	}
+
+	[RuleVersion(0)]
+	public GrabPassBlockContext grabPassBlock() {
+		GrabPassBlockContext _localctx = new GrabPassBlockContext(Context, State);
+		EnterRule(_localctx, 40, RULE_grabPassBlock);
+		int _la;
+		try {
+			EnterOuterAlt(_localctx, 1);
+			{
+			State = 213;
+			Match(GRABPASS);
+			State = 214;
+			Match(LBRACE);
+			State = 216;
+			ErrorHandler.Sync(this);
+			_la = TokenStream.LA(1);
+			if (_la==STRING) {
+				{
+				State = 215;
+				stringLiteral();
+				}
+			}
+
+			State = 221;
+			ErrorHandler.Sync(this);
+			_la = TokenStream.LA(1);
+			while (_la==TAGS) {
+				{
+				{
+				State = 218;
+				tagsBlock();
+				}
+				}
+				State = 223;
+				ErrorHandler.Sync(this);
+				_la = TokenStream.LA(1);
+			}
+			State = 224;
 			Match(RBRACE);
 			}
 		}
@@ -1361,22 +1448,22 @@ public partial class ShaderLabParser : Parser {
 	[RuleVersion(0)]
 	public PassBodyContext passBody() {
 		PassBodyContext _localctx = new PassBodyContext(Context, State);
-		EnterRule(_localctx, 40, RULE_passBody);
+		EnterRule(_localctx, 42, RULE_passBody);
 		int _la;
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 213;
+			State = 229;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
-			while ((((_la) & ~0x3f) == 0 && ((1L << _la) & 537920194L) != 0)) {
+			while ((((_la) & ~0x3f) == 0 && ((1L << _la) & 1075840322L) != 0)) {
 				{
 				{
-				State = 210;
+				State = 226;
 				passItem();
 				}
 				}
-				State = 215;
+				State = 231;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 			}
@@ -1423,22 +1510,22 @@ public partial class ShaderLabParser : Parser {
 	[RuleVersion(0)]
 	public PassItemContext passItem() {
 		PassItemContext _localctx = new PassItemContext(Context, State);
-		EnterRule(_localctx, 42, RULE_passItem);
+		EnterRule(_localctx, 44, RULE_passItem);
 		try {
-			State = 221;
+			State = 237;
 			ErrorHandler.Sync(this);
 			switch (TokenStream.LA(1)) {
 			case NAME:
 				EnterOuterAlt(_localctx, 1);
 				{
-				State = 216;
+				State = 232;
 				nameDecl();
 				}
 				break;
 			case TAGS:
 				EnterOuterAlt(_localctx, 2);
 				{
-				State = 217;
+				State = 233;
 				tagsBlock();
 				}
 				break;
@@ -1446,21 +1533,21 @@ public partial class ShaderLabParser : Parser {
 			case IDENT:
 				EnterOuterAlt(_localctx, 3);
 				{
-				State = 218;
+				State = 234;
 				renderState();
 				}
 				break;
 			case PROGRAM_BODY:
 				EnterOuterAlt(_localctx, 4);
 				{
-				State = 219;
+				State = 235;
 				programBlock();
 				}
 				break;
 			case SEMI:
 				EnterOuterAlt(_localctx, 5);
 				{
-				State = 220;
+				State = 236;
 				Match(SEMI);
 				}
 				break;
@@ -1500,13 +1587,13 @@ public partial class ShaderLabParser : Parser {
 	[RuleVersion(0)]
 	public NameDeclContext nameDecl() {
 		NameDeclContext _localctx = new NameDeclContext(Context, State);
-		EnterRule(_localctx, 44, RULE_nameDecl);
+		EnterRule(_localctx, 46, RULE_nameDecl);
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 223;
+			State = 239;
 			Match(NAME);
-			State = 224;
+			State = 240;
 			stringLiteral();
 			}
 		}
@@ -1575,34 +1662,34 @@ public partial class ShaderLabParser : Parser {
 	[RuleVersion(0)]
 	public RenderStateContext renderState() {
 		RenderStateContext _localctx = new RenderStateContext(Context, State);
-		EnterRule(_localctx, 46, RULE_renderState);
+		EnterRule(_localctx, 48, RULE_renderState);
 		int _la;
 		try {
 			int _alt;
-			State = 243;
+			State = 259;
 			ErrorHandler.Sync(this);
-			switch ( Interpreter.AdaptivePredict(TokenStream,16,Context) ) {
+			switch ( Interpreter.AdaptivePredict(TokenStream,18,Context) ) {
 			case 1:
 				_localctx = new FlatStateContext(_localctx);
 				EnterOuterAlt(_localctx, 1);
 				{
-				State = 226;
+				State = 242;
 				renderStateKey();
-				State = 230;
+				State = 246;
 				ErrorHandler.Sync(this);
-				_alt = Interpreter.AdaptivePredict(TokenStream,14,Context);
+				_alt = Interpreter.AdaptivePredict(TokenStream,16,Context);
 				while ( _alt!=2 && _alt!=global::Antlr4.Runtime.Atn.ATN.INVALID_ALT_NUMBER ) {
 					if ( _alt==1 ) {
 						{
 						{
-						State = 227;
+						State = 243;
 						renderStateValue();
 						}
 						} 
 					}
-					State = 232;
+					State = 248;
 					ErrorHandler.Sync(this);
-					_alt = Interpreter.AdaptivePredict(TokenStream,14,Context);
+					_alt = Interpreter.AdaptivePredict(TokenStream,16,Context);
 				}
 				}
 				break;
@@ -1610,25 +1697,25 @@ public partial class ShaderLabParser : Parser {
 				_localctx = new BlockStateContext(_localctx);
 				EnterOuterAlt(_localctx, 2);
 				{
-				State = 233;
+				State = 249;
 				blockStateKey();
-				State = 234;
+				State = 250;
 				Match(LBRACE);
-				State = 238;
+				State = 254;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 				while (_la==PASS || _la==IDENT) {
 					{
 					{
-					State = 235;
+					State = 251;
 					blockStateEntry();
 					}
 					}
-					State = 240;
+					State = 256;
 					ErrorHandler.Sync(this);
 					_la = TokenStream.LA(1);
 				}
-				State = 241;
+				State = 257;
 				Match(RBRACE);
 				}
 				break;
@@ -1671,28 +1758,28 @@ public partial class ShaderLabParser : Parser {
 	[RuleVersion(0)]
 	public BlockStateEntryContext blockStateEntry() {
 		BlockStateEntryContext _localctx = new BlockStateEntryContext(Context, State);
-		EnterRule(_localctx, 48, RULE_blockStateEntry);
+		EnterRule(_localctx, 50, RULE_blockStateEntry);
 		try {
 			int _alt;
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 245;
+			State = 261;
 			blockStateKey();
-			State = 249;
+			State = 265;
 			ErrorHandler.Sync(this);
-			_alt = Interpreter.AdaptivePredict(TokenStream,17,Context);
+			_alt = Interpreter.AdaptivePredict(TokenStream,19,Context);
 			while ( _alt!=2 && _alt!=global::Antlr4.Runtime.Atn.ATN.INVALID_ALT_NUMBER ) {
 				if ( _alt==1 ) {
 					{
 					{
-					State = 246;
+					State = 262;
 					renderStateValue();
 					}
 					} 
 				}
-				State = 251;
+				State = 267;
 				ErrorHandler.Sync(this);
-				_alt = Interpreter.AdaptivePredict(TokenStream,17,Context);
+				_alt = Interpreter.AdaptivePredict(TokenStream,19,Context);
 			}
 			}
 		}
@@ -1726,12 +1813,12 @@ public partial class ShaderLabParser : Parser {
 	[RuleVersion(0)]
 	public BlockStateKeyContext blockStateKey() {
 		BlockStateKeyContext _localctx = new BlockStateKeyContext(Context, State);
-		EnterRule(_localctx, 50, RULE_blockStateKey);
+		EnterRule(_localctx, 52, RULE_blockStateKey);
 		int _la;
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 252;
+			State = 268;
 			_la = TokenStream.LA(1);
 			if ( !(_la==PASS || _la==IDENT) ) {
 			ErrorHandler.RecoverInline(this);
@@ -1771,11 +1858,11 @@ public partial class ShaderLabParser : Parser {
 	[RuleVersion(0)]
 	public RenderStateKeyContext renderStateKey() {
 		RenderStateKeyContext _localctx = new RenderStateKeyContext(Context, State);
-		EnterRule(_localctx, 52, RULE_renderStateKey);
+		EnterRule(_localctx, 54, RULE_renderStateKey);
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 254;
+			State = 270;
 			Match(IDENT);
 			}
 		}
@@ -1811,9 +1898,9 @@ public partial class ShaderLabParser : Parser {
 	[RuleVersion(0)]
 	public RenderStateValueContext renderStateValue() {
 		RenderStateValueContext _localctx = new RenderStateValueContext(Context, State);
-		EnterRule(_localctx, 54, RULE_renderStateValue);
+		EnterRule(_localctx, 56, RULE_renderStateValue);
 		try {
-			State = 258;
+			State = 274;
 			ErrorHandler.Sync(this);
 			switch (TokenStream.LA(1)) {
 			case NUMBER:
@@ -1821,14 +1908,14 @@ public partial class ShaderLabParser : Parser {
 			case LBRACK:
 				EnterOuterAlt(_localctx, 1);
 				{
-				State = 256;
+				State = 272;
 				valueToken();
 				}
 				break;
 			case COMMA:
 				EnterOuterAlt(_localctx, 2);
 				{
-				State = 257;
+				State = 273;
 				Match(COMMA);
 				}
 				break;
@@ -1865,11 +1952,11 @@ public partial class ShaderLabParser : Parser {
 	[RuleVersion(0)]
 	public ProgramBlockContext programBlock() {
 		ProgramBlockContext _localctx = new ProgramBlockContext(Context, State);
-		EnterRule(_localctx, 56, RULE_programBlock);
+		EnterRule(_localctx, 58, RULE_programBlock);
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 260;
+			State = 276;
 			Match(PROGRAM_BODY);
 			}
 		}
@@ -1906,24 +1993,24 @@ public partial class ShaderLabParser : Parser {
 	[RuleVersion(0)]
 	public FallbackDeclContext fallbackDecl() {
 		FallbackDeclContext _localctx = new FallbackDeclContext(Context, State);
-		EnterRule(_localctx, 58, RULE_fallbackDecl);
+		EnterRule(_localctx, 60, RULE_fallbackDecl);
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 262;
+			State = 278;
 			Match(FALLBACK);
-			State = 265;
+			State = 281;
 			ErrorHandler.Sync(this);
 			switch (TokenStream.LA(1)) {
 			case STRING:
 				{
-				State = 263;
+				State = 279;
 				stringLiteral();
 				}
 				break;
 			case IDENT:
 				{
-				State = 264;
+				State = 280;
 				Match(IDENT);
 				}
 				break;
@@ -1964,13 +2051,13 @@ public partial class ShaderLabParser : Parser {
 	[RuleVersion(0)]
 	public CustomEditorDeclContext customEditorDecl() {
 		CustomEditorDeclContext _localctx = new CustomEditorDeclContext(Context, State);
-		EnterRule(_localctx, 60, RULE_customEditorDecl);
+		EnterRule(_localctx, 62, RULE_customEditorDecl);
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 267;
+			State = 283;
 			Match(CUSTOMEDITOR);
-			State = 268;
+			State = 284;
 			stringLiteral();
 			}
 		}
@@ -2006,13 +2093,13 @@ public partial class ShaderLabParser : Parser {
 	[RuleVersion(0)]
 	public DependencyDeclContext dependencyDecl() {
 		DependencyDeclContext _localctx = new DependencyDeclContext(Context, State);
-		EnterRule(_localctx, 62, RULE_dependencyDecl);
+		EnterRule(_localctx, 64, RULE_dependencyDecl);
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 270;
+			State = 286;
 			Match(DEPENDENCY);
-			State = 271;
+			State = 287;
 			stringLiteral();
 			}
 		}
@@ -2048,13 +2135,13 @@ public partial class ShaderLabParser : Parser {
 	[RuleVersion(0)]
 	public UsePassDeclContext usePassDecl() {
 		UsePassDeclContext _localctx = new UsePassDeclContext(Context, State);
-		EnterRule(_localctx, 64, RULE_usePassDecl);
+		EnterRule(_localctx, 66, RULE_usePassDecl);
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 273;
+			State = 289;
 			Match(USEPASS);
-			State = 274;
+			State = 290;
 			stringLiteral();
 			}
 		}
@@ -2070,92 +2157,98 @@ public partial class ShaderLabParser : Parser {
 	}
 
 	private static int[] _serializedATN = {
-		4,1,29,277,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,6,2,7,
+		4,1,30,293,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,6,2,7,
 		7,7,2,8,7,8,2,9,7,9,2,10,7,10,2,11,7,11,2,12,7,12,2,13,7,13,2,14,7,14,
 		2,15,7,15,2,16,7,16,2,17,7,17,2,18,7,18,2,19,7,19,2,20,7,20,2,21,7,21,
 		2,22,7,22,2,23,7,23,2,24,7,24,2,25,7,25,2,26,7,26,2,27,7,27,2,28,7,28,
-		2,29,7,29,2,30,7,30,2,31,7,31,2,32,7,32,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,
-		1,1,1,1,2,5,2,77,8,2,10,2,12,2,80,9,2,1,3,1,3,1,3,1,3,1,3,1,3,1,3,3,3,
-		89,8,3,1,4,1,4,1,4,5,4,94,8,4,10,4,12,4,97,9,4,1,4,1,4,1,5,5,5,102,8,5,
-		10,5,12,5,105,9,5,1,5,1,5,1,5,1,5,1,5,1,5,1,5,1,5,1,5,1,6,1,6,1,6,1,6,
-		1,7,1,7,1,8,1,8,1,8,1,8,1,8,1,8,3,8,128,8,8,3,8,130,8,8,1,9,1,9,1,9,1,
-		9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,3,9,148,8,9,1,10,1,10,
-		1,10,5,10,153,8,10,10,10,12,10,156,9,10,1,11,1,11,1,11,1,11,1,11,3,11,
-		163,8,11,1,12,1,12,1,12,1,12,1,12,1,13,5,13,171,8,13,10,13,12,13,174,9,
-		13,1,14,1,14,1,14,1,14,1,14,1,14,3,14,182,8,14,1,15,1,15,1,15,1,15,1,15,
-		1,16,1,16,1,16,5,16,192,8,16,10,16,12,16,195,9,16,1,16,1,16,1,17,1,17,
-		1,17,1,17,1,18,1,18,1,18,1,19,1,19,1,19,1,19,1,19,1,20,5,20,212,8,20,10,
-		20,12,20,215,9,20,1,21,1,21,1,21,1,21,1,21,3,21,222,8,21,1,22,1,22,1,22,
-		1,23,1,23,5,23,229,8,23,10,23,12,23,232,9,23,1,23,1,23,1,23,5,23,237,8,
-		23,10,23,12,23,240,9,23,1,23,1,23,3,23,244,8,23,1,24,1,24,5,24,248,8,24,
-		10,24,12,24,251,9,24,1,25,1,25,1,26,1,26,1,27,1,27,3,27,259,8,27,1,28,
-		1,28,1,29,1,29,1,29,3,29,266,8,29,1,30,1,30,1,30,1,31,1,31,1,31,1,32,1,
-		32,1,32,1,32,0,0,33,0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,
-		38,40,42,44,46,48,50,52,54,56,58,60,62,64,0,1,2,0,6,6,20,20,279,0,66,1,
-		0,0,0,2,73,1,0,0,0,4,78,1,0,0,0,6,88,1,0,0,0,8,90,1,0,0,0,10,103,1,0,0,
-		0,12,115,1,0,0,0,14,119,1,0,0,0,16,129,1,0,0,0,18,147,1,0,0,0,20,149,1,
-		0,0,0,22,162,1,0,0,0,24,164,1,0,0,0,26,172,1,0,0,0,28,181,1,0,0,0,30,183,
-		1,0,0,0,32,188,1,0,0,0,34,198,1,0,0,0,36,202,1,0,0,0,38,205,1,0,0,0,40,
-		213,1,0,0,0,42,221,1,0,0,0,44,223,1,0,0,0,46,243,1,0,0,0,48,245,1,0,0,
-		0,50,252,1,0,0,0,52,254,1,0,0,0,54,258,1,0,0,0,56,260,1,0,0,0,58,262,1,
-		0,0,0,60,267,1,0,0,0,62,270,1,0,0,0,64,273,1,0,0,0,66,67,5,2,0,0,67,68,
-		3,2,1,0,68,69,5,21,0,0,69,70,3,4,2,0,70,71,5,22,0,0,71,72,5,0,0,1,72,1,
-		1,0,0,0,73,74,5,17,0,0,74,3,1,0,0,0,75,77,3,6,3,0,76,75,1,0,0,0,77,80,
-		1,0,0,0,78,76,1,0,0,0,78,79,1,0,0,0,79,5,1,0,0,0,80,78,1,0,0,0,81,89,3,
-		8,4,0,82,89,3,24,12,0,83,89,3,30,15,0,84,89,3,58,29,0,85,89,3,60,30,0,
-		86,89,3,62,31,0,87,89,5,29,0,0,88,81,1,0,0,0,88,82,1,0,0,0,88,83,1,0,0,
-		0,88,84,1,0,0,0,88,85,1,0,0,0,88,86,1,0,0,0,88,87,1,0,0,0,89,7,1,0,0,0,
-		90,91,5,3,0,0,91,95,5,21,0,0,92,94,3,10,5,0,93,92,1,0,0,0,94,97,1,0,0,
-		0,95,93,1,0,0,0,95,96,1,0,0,0,96,98,1,0,0,0,97,95,1,0,0,0,98,99,5,22,0,
-		0,99,9,1,0,0,0,100,102,3,12,6,0,101,100,1,0,0,0,102,105,1,0,0,0,103,101,
-		1,0,0,0,103,104,1,0,0,0,104,106,1,0,0,0,105,103,1,0,0,0,106,107,3,14,7,
-		0,107,108,5,23,0,0,108,109,3,2,1,0,109,110,5,27,0,0,110,111,3,16,8,0,111,
-		112,5,24,0,0,112,113,5,28,0,0,113,114,3,18,9,0,114,11,1,0,0,0,115,116,
-		5,25,0,0,116,117,5,20,0,0,117,118,5,26,0,0,118,13,1,0,0,0,119,120,5,20,
-		0,0,120,15,1,0,0,0,121,130,5,18,0,0,122,127,5,20,0,0,123,124,5,23,0,0,
-		124,125,3,20,10,0,125,126,5,24,0,0,126,128,1,0,0,0,127,123,1,0,0,0,127,
-		128,1,0,0,0,128,130,1,0,0,0,129,121,1,0,0,0,129,122,1,0,0,0,130,17,1,0,
-		0,0,131,132,5,23,0,0,132,133,3,20,10,0,133,134,5,24,0,0,134,135,5,21,0,
-		0,135,136,5,22,0,0,136,148,1,0,0,0,137,138,5,23,0,0,138,139,3,20,10,0,
-		139,140,5,24,0,0,140,148,1,0,0,0,141,142,3,2,1,0,142,143,5,21,0,0,143,
-		144,5,22,0,0,144,148,1,0,0,0,145,148,3,2,1,0,146,148,3,22,11,0,147,131,
-		1,0,0,0,147,137,1,0,0,0,147,141,1,0,0,0,147,145,1,0,0,0,147,146,1,0,0,
-		0,148,19,1,0,0,0,149,154,3,22,11,0,150,151,5,27,0,0,151,153,3,22,11,0,
-		152,150,1,0,0,0,153,156,1,0,0,0,154,152,1,0,0,0,154,155,1,0,0,0,155,21,
-		1,0,0,0,156,154,1,0,0,0,157,163,5,20,0,0,158,163,5,19,0,0,159,160,5,25,
-		0,0,160,161,5,20,0,0,161,163,5,26,0,0,162,157,1,0,0,0,162,158,1,0,0,0,
-		162,159,1,0,0,0,163,23,1,0,0,0,164,165,5,4,0,0,165,166,5,21,0,0,166,167,
-		3,26,13,0,167,168,5,22,0,0,168,25,1,0,0,0,169,171,3,28,14,0,170,169,1,
-		0,0,0,171,174,1,0,0,0,172,170,1,0,0,0,172,173,1,0,0,0,173,27,1,0,0,0,174,
-		172,1,0,0,0,175,182,3,32,16,0,176,182,3,36,18,0,177,182,3,38,19,0,178,
-		182,3,64,32,0,179,182,3,24,12,0,180,182,5,29,0,0,181,175,1,0,0,0,181,176,
-		1,0,0,0,181,177,1,0,0,0,181,178,1,0,0,0,181,179,1,0,0,0,181,180,1,0,0,
-		0,182,29,1,0,0,0,183,184,5,5,0,0,184,185,5,21,0,0,185,186,3,26,13,0,186,
-		187,5,22,0,0,187,31,1,0,0,0,188,189,5,7,0,0,189,193,5,21,0,0,190,192,3,
-		34,17,0,191,190,1,0,0,0,192,195,1,0,0,0,193,191,1,0,0,0,193,194,1,0,0,
-		0,194,196,1,0,0,0,195,193,1,0,0,0,196,197,5,22,0,0,197,33,1,0,0,0,198,
-		199,3,2,1,0,199,200,5,28,0,0,200,201,3,2,1,0,201,35,1,0,0,0,202,203,5,
-		8,0,0,203,204,5,19,0,0,204,37,1,0,0,0,205,206,5,6,0,0,206,207,5,21,0,0,
-		207,208,3,40,20,0,208,209,5,22,0,0,209,39,1,0,0,0,210,212,3,42,21,0,211,
-		210,1,0,0,0,212,215,1,0,0,0,213,211,1,0,0,0,213,214,1,0,0,0,214,41,1,0,
-		0,0,215,213,1,0,0,0,216,222,3,44,22,0,217,222,3,32,16,0,218,222,3,46,23,
-		0,219,222,3,56,28,0,220,222,5,29,0,0,221,216,1,0,0,0,221,217,1,0,0,0,221,
-		218,1,0,0,0,221,219,1,0,0,0,221,220,1,0,0,0,222,43,1,0,0,0,223,224,5,9,
-		0,0,224,225,3,2,1,0,225,45,1,0,0,0,226,230,3,52,26,0,227,229,3,54,27,0,
-		228,227,1,0,0,0,229,232,1,0,0,0,230,228,1,0,0,0,230,231,1,0,0,0,231,244,
-		1,0,0,0,232,230,1,0,0,0,233,234,3,50,25,0,234,238,5,21,0,0,235,237,3,48,
-		24,0,236,235,1,0,0,0,237,240,1,0,0,0,238,236,1,0,0,0,238,239,1,0,0,0,239,
-		241,1,0,0,0,240,238,1,0,0,0,241,242,5,22,0,0,242,244,1,0,0,0,243,226,1,
-		0,0,0,243,233,1,0,0,0,244,47,1,0,0,0,245,249,3,50,25,0,246,248,3,54,27,
-		0,247,246,1,0,0,0,248,251,1,0,0,0,249,247,1,0,0,0,249,250,1,0,0,0,250,
-		49,1,0,0,0,251,249,1,0,0,0,252,253,7,0,0,0,253,51,1,0,0,0,254,255,5,20,
-		0,0,255,53,1,0,0,0,256,259,3,22,11,0,257,259,5,27,0,0,258,256,1,0,0,0,
-		258,257,1,0,0,0,259,55,1,0,0,0,260,261,5,1,0,0,261,57,1,0,0,0,262,265,
-		5,10,0,0,263,266,3,2,1,0,264,266,5,20,0,0,265,263,1,0,0,0,265,264,1,0,
-		0,0,266,59,1,0,0,0,267,268,5,11,0,0,268,269,3,2,1,0,269,61,1,0,0,0,270,
-		271,5,12,0,0,271,272,3,2,1,0,272,63,1,0,0,0,273,274,5,13,0,0,274,275,3,
-		2,1,0,275,65,1,0,0,0,20,78,88,95,103,127,129,147,154,162,172,181,193,213,
-		221,230,238,243,249,258,265
+		2,29,7,29,2,30,7,30,2,31,7,31,2,32,7,32,2,33,7,33,1,0,1,0,1,0,1,0,1,0,
+		1,0,1,0,1,1,1,1,1,2,5,2,79,8,2,10,2,12,2,82,9,2,1,3,1,3,1,3,1,3,1,3,1,
+		3,1,3,3,3,91,8,3,1,4,1,4,1,4,5,4,96,8,4,10,4,12,4,99,9,4,1,4,1,4,1,5,5,
+		5,104,8,5,10,5,12,5,107,9,5,1,5,1,5,1,5,1,5,1,5,1,5,1,5,1,5,1,5,1,6,1,
+		6,1,6,1,6,1,7,1,7,1,8,1,8,1,8,1,8,1,8,1,8,3,8,130,8,8,3,8,132,8,8,1,9,
+		1,9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,1,9,3,9,150,8,
+		9,1,10,1,10,1,10,5,10,155,8,10,10,10,12,10,158,9,10,1,11,1,11,1,11,1,11,
+		1,11,3,11,165,8,11,1,12,1,12,1,12,1,12,1,12,1,13,5,13,173,8,13,10,13,12,
+		13,176,9,13,1,14,1,14,1,14,1,14,1,14,1,14,1,14,3,14,185,8,14,1,15,1,15,
+		1,15,1,15,1,15,1,16,1,16,1,16,5,16,195,8,16,10,16,12,16,198,9,16,1,16,
+		1,16,1,17,1,17,1,17,1,17,1,18,1,18,1,18,1,19,1,19,1,19,1,19,1,19,1,20,
+		1,20,1,20,3,20,217,8,20,1,20,5,20,220,8,20,10,20,12,20,223,9,20,1,20,1,
+		20,1,21,5,21,228,8,21,10,21,12,21,231,9,21,1,22,1,22,1,22,1,22,1,22,3,
+		22,238,8,22,1,23,1,23,1,23,1,24,1,24,5,24,245,8,24,10,24,12,24,248,9,24,
+		1,24,1,24,1,24,5,24,253,8,24,10,24,12,24,256,9,24,1,24,1,24,3,24,260,8,
+		24,1,25,1,25,5,25,264,8,25,10,25,12,25,267,9,25,1,26,1,26,1,27,1,27,1,
+		28,1,28,3,28,275,8,28,1,29,1,29,1,30,1,30,1,30,3,30,282,8,30,1,31,1,31,
+		1,31,1,32,1,32,1,32,1,33,1,33,1,33,1,33,0,0,34,0,2,4,6,8,10,12,14,16,18,
+		20,22,24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,
+		0,1,2,0,6,6,21,21,297,0,68,1,0,0,0,2,75,1,0,0,0,4,80,1,0,0,0,6,90,1,0,
+		0,0,8,92,1,0,0,0,10,105,1,0,0,0,12,117,1,0,0,0,14,121,1,0,0,0,16,131,1,
+		0,0,0,18,149,1,0,0,0,20,151,1,0,0,0,22,164,1,0,0,0,24,166,1,0,0,0,26,174,
+		1,0,0,0,28,184,1,0,0,0,30,186,1,0,0,0,32,191,1,0,0,0,34,201,1,0,0,0,36,
+		205,1,0,0,0,38,208,1,0,0,0,40,213,1,0,0,0,42,229,1,0,0,0,44,237,1,0,0,
+		0,46,239,1,0,0,0,48,259,1,0,0,0,50,261,1,0,0,0,52,268,1,0,0,0,54,270,1,
+		0,0,0,56,274,1,0,0,0,58,276,1,0,0,0,60,278,1,0,0,0,62,283,1,0,0,0,64,286,
+		1,0,0,0,66,289,1,0,0,0,68,69,5,2,0,0,69,70,3,2,1,0,70,71,5,22,0,0,71,72,
+		3,4,2,0,72,73,5,23,0,0,73,74,5,0,0,1,74,1,1,0,0,0,75,76,5,18,0,0,76,3,
+		1,0,0,0,77,79,3,6,3,0,78,77,1,0,0,0,79,82,1,0,0,0,80,78,1,0,0,0,80,81,
+		1,0,0,0,81,5,1,0,0,0,82,80,1,0,0,0,83,91,3,8,4,0,84,91,3,24,12,0,85,91,
+		3,30,15,0,86,91,3,60,30,0,87,91,3,62,31,0,88,91,3,64,32,0,89,91,5,30,0,
+		0,90,83,1,0,0,0,90,84,1,0,0,0,90,85,1,0,0,0,90,86,1,0,0,0,90,87,1,0,0,
+		0,90,88,1,0,0,0,90,89,1,0,0,0,91,7,1,0,0,0,92,93,5,3,0,0,93,97,5,22,0,
+		0,94,96,3,10,5,0,95,94,1,0,0,0,96,99,1,0,0,0,97,95,1,0,0,0,97,98,1,0,0,
+		0,98,100,1,0,0,0,99,97,1,0,0,0,100,101,5,23,0,0,101,9,1,0,0,0,102,104,
+		3,12,6,0,103,102,1,0,0,0,104,107,1,0,0,0,105,103,1,0,0,0,105,106,1,0,0,
+		0,106,108,1,0,0,0,107,105,1,0,0,0,108,109,3,14,7,0,109,110,5,24,0,0,110,
+		111,3,2,1,0,111,112,5,28,0,0,112,113,3,16,8,0,113,114,5,25,0,0,114,115,
+		5,29,0,0,115,116,3,18,9,0,116,11,1,0,0,0,117,118,5,26,0,0,118,119,5,21,
+		0,0,119,120,5,27,0,0,120,13,1,0,0,0,121,122,5,21,0,0,122,15,1,0,0,0,123,
+		132,5,19,0,0,124,129,5,21,0,0,125,126,5,24,0,0,126,127,3,20,10,0,127,128,
+		5,25,0,0,128,130,1,0,0,0,129,125,1,0,0,0,129,130,1,0,0,0,130,132,1,0,0,
+		0,131,123,1,0,0,0,131,124,1,0,0,0,132,17,1,0,0,0,133,134,5,24,0,0,134,
+		135,3,20,10,0,135,136,5,25,0,0,136,137,5,22,0,0,137,138,5,23,0,0,138,150,
+		1,0,0,0,139,140,5,24,0,0,140,141,3,20,10,0,141,142,5,25,0,0,142,150,1,
+		0,0,0,143,144,3,2,1,0,144,145,5,22,0,0,145,146,5,23,0,0,146,150,1,0,0,
+		0,147,150,3,2,1,0,148,150,3,22,11,0,149,133,1,0,0,0,149,139,1,0,0,0,149,
+		143,1,0,0,0,149,147,1,0,0,0,149,148,1,0,0,0,150,19,1,0,0,0,151,156,3,22,
+		11,0,152,153,5,28,0,0,153,155,3,22,11,0,154,152,1,0,0,0,155,158,1,0,0,
+		0,156,154,1,0,0,0,156,157,1,0,0,0,157,21,1,0,0,0,158,156,1,0,0,0,159,165,
+		5,21,0,0,160,165,5,20,0,0,161,162,5,26,0,0,162,163,5,21,0,0,163,165,5,
+		27,0,0,164,159,1,0,0,0,164,160,1,0,0,0,164,161,1,0,0,0,165,23,1,0,0,0,
+		166,167,5,4,0,0,167,168,5,22,0,0,168,169,3,26,13,0,169,170,5,23,0,0,170,
+		25,1,0,0,0,171,173,3,28,14,0,172,171,1,0,0,0,173,176,1,0,0,0,174,172,1,
+		0,0,0,174,175,1,0,0,0,175,27,1,0,0,0,176,174,1,0,0,0,177,185,3,32,16,0,
+		178,185,3,36,18,0,179,185,3,38,19,0,180,185,3,40,20,0,181,185,3,66,33,
+		0,182,185,3,24,12,0,183,185,5,30,0,0,184,177,1,0,0,0,184,178,1,0,0,0,184,
+		179,1,0,0,0,184,180,1,0,0,0,184,181,1,0,0,0,184,182,1,0,0,0,184,183,1,
+		0,0,0,185,29,1,0,0,0,186,187,5,5,0,0,187,188,5,22,0,0,188,189,3,26,13,
+		0,189,190,5,23,0,0,190,31,1,0,0,0,191,192,5,8,0,0,192,196,5,22,0,0,193,
+		195,3,34,17,0,194,193,1,0,0,0,195,198,1,0,0,0,196,194,1,0,0,0,196,197,
+		1,0,0,0,197,199,1,0,0,0,198,196,1,0,0,0,199,200,5,23,0,0,200,33,1,0,0,
+		0,201,202,3,2,1,0,202,203,5,29,0,0,203,204,3,2,1,0,204,35,1,0,0,0,205,
+		206,5,9,0,0,206,207,5,20,0,0,207,37,1,0,0,0,208,209,5,6,0,0,209,210,5,
+		22,0,0,210,211,3,42,21,0,211,212,5,23,0,0,212,39,1,0,0,0,213,214,5,7,0,
+		0,214,216,5,22,0,0,215,217,3,2,1,0,216,215,1,0,0,0,216,217,1,0,0,0,217,
+		221,1,0,0,0,218,220,3,32,16,0,219,218,1,0,0,0,220,223,1,0,0,0,221,219,
+		1,0,0,0,221,222,1,0,0,0,222,224,1,0,0,0,223,221,1,0,0,0,224,225,5,23,0,
+		0,225,41,1,0,0,0,226,228,3,44,22,0,227,226,1,0,0,0,228,231,1,0,0,0,229,
+		227,1,0,0,0,229,230,1,0,0,0,230,43,1,0,0,0,231,229,1,0,0,0,232,238,3,46,
+		23,0,233,238,3,32,16,0,234,238,3,48,24,0,235,238,3,58,29,0,236,238,5,30,
+		0,0,237,232,1,0,0,0,237,233,1,0,0,0,237,234,1,0,0,0,237,235,1,0,0,0,237,
+		236,1,0,0,0,238,45,1,0,0,0,239,240,5,10,0,0,240,241,3,2,1,0,241,47,1,0,
+		0,0,242,246,3,54,27,0,243,245,3,56,28,0,244,243,1,0,0,0,245,248,1,0,0,
+		0,246,244,1,0,0,0,246,247,1,0,0,0,247,260,1,0,0,0,248,246,1,0,0,0,249,
+		250,3,52,26,0,250,254,5,22,0,0,251,253,3,50,25,0,252,251,1,0,0,0,253,256,
+		1,0,0,0,254,252,1,0,0,0,254,255,1,0,0,0,255,257,1,0,0,0,256,254,1,0,0,
+		0,257,258,5,23,0,0,258,260,1,0,0,0,259,242,1,0,0,0,259,249,1,0,0,0,260,
+		49,1,0,0,0,261,265,3,52,26,0,262,264,3,56,28,0,263,262,1,0,0,0,264,267,
+		1,0,0,0,265,263,1,0,0,0,265,266,1,0,0,0,266,51,1,0,0,0,267,265,1,0,0,0,
+		268,269,7,0,0,0,269,53,1,0,0,0,270,271,5,21,0,0,271,55,1,0,0,0,272,275,
+		3,22,11,0,273,275,5,28,0,0,274,272,1,0,0,0,274,273,1,0,0,0,275,57,1,0,
+		0,0,276,277,5,1,0,0,277,59,1,0,0,0,278,281,5,11,0,0,279,282,3,2,1,0,280,
+		282,5,21,0,0,281,279,1,0,0,0,281,280,1,0,0,0,282,61,1,0,0,0,283,284,5,
+		12,0,0,284,285,3,2,1,0,285,63,1,0,0,0,286,287,5,13,0,0,287,288,3,2,1,0,
+		288,65,1,0,0,0,289,290,5,14,0,0,290,291,3,2,1,0,291,67,1,0,0,0,22,80,90,
+		97,105,129,131,149,156,164,174,184,196,216,221,229,237,246,254,259,265,
+		274,281
 	};
 
 	public static readonly ATN _ATN =

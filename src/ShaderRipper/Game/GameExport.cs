@@ -2504,17 +2504,26 @@ namespace ShaderRipper.Game
             {
                 var text = new Emit.ShaderLab.SubShaderText { LOD = ss.LOD };
                 text.Tags.AddRange(ss.Tags);
-                text.UsePasses.AddRange(borrowed);
+                text.UsePasses.AddRange(borrowed.Where(use =>
+                    !ss.Passes.Any(pass => pass.Kind == ShaderPassKind.UsePass && pass.UsePassName == use)));
 
                 for (int pi = 0; pi < ss.Passes.Count; pi++)
                 {
                     var p = ss.Passes[pi];
                     var pt = new Emit.ShaderLab.PassText { Name = p.StateName };
+                    pt.Tags.AddRange(p.Tags);
+                    if (p.Kind is ShaderPassKind.GrabPass or ShaderPassKind.UsePass)
+                    {
+                        pt.Kind = p.Kind;
+                        pt.GrabTextureName = p.GrabTextureName;
+                        pt.UsePassName = p.UsePassName;
+                        text.Passes.Add(pt);
+                        continue;
+                    }
                     // A pass with no name of its own is identified by its position;
                     // "pass 0" is how a person would point at it too.
                     string passLabel = string.IsNullOrEmpty(p.StateName)
                         ? $"#{pi}" : $"{pi} \"{p.StateName}\"";
-                    pt.Tags.AddRange(p.Tags);
                     // A host that rendered the state itself gets its lines verbatim;
                     // otherwise they are derived from the numeric fields, which is
                     // what the file-based path does.
