@@ -104,7 +104,7 @@ namespace ShaderRipper.Plugin.Compute
             if (shaderLab)      // the same switch the .shader route uses: write the deliverable
             {
                 GameExport.WarnIfForeign(full, name);
-                File.WriteAllText(full, Wrap(name, kernels, asset, chosen));
+                File.WriteAllText(full, ShaderLab.WithoutRegisterBindings(Wrap(name, kernels, asset, chosen)));
                 s.Emitted++;
                 Log.Info(name, rel, Plugins.PlatformCatalog.Get(chosen.Platform).Name);
             }

@@ -14,6 +14,50 @@ namespace ShaderRipper.Tests;
 [TestFixture]
 public class ShaderLabMergeConstantBuffers
 {
+    [Test]
+    public void ReflectedMaterialMatrixKeepsMatrixBindingAndColumnReads()
+    {
+        var module = Module.Read("""
+ps_5_0
+dcl_constantbuffer CB0[4], immediateIndexed
+dcl_output o0.xyzw
+add o0.xyzw, cb0[0].xyzw, cb0[2].wzyx
+ret
+""");
+        module.Cb = CbResolver.Resolve(module, Array.Empty<string>(), null,
+            matrixRows: new Dictionary<string, int> { ["_PreviousTransform"] = 4 });
+        module.Cb.CbName[0] = "$Globals";
+        for (int row = 0; row < 4; row++)
+            module.Cb.RowExpr[(0, row)] = $"_PreviousTransform[{row}]";
+
+        var program = HlslEmitter.Emit(module, standalone: true);
+        Assert.That(program.Hlsl, Does.Contain("float4x4 _PreviousTransform : packoffset(c0.x);")
+            .And.Contain("(_PreviousTransform._m00_m10_m20_m30)")
+            .And.Contain("(_PreviousTransform._m02_m12_m22_m32).wzyx"));
+        var member = program.Reflection.Buffers.Single().Members.Single();
+        Assert.That(member.Matrix, Is.True);
+        Assert.That(member.IsArray, Is.False);
+    }
+
+    [Test]
+    public void VectorArrayWithoutMatrixReflectionKeepsArrayBinding()
+    {
+        var module = Module.Read("""
+ps_5_0
+dcl_constantbuffer CB0[4], immediateIndexed
+dcl_output o0.xyzw
+add o0.xyzw, cb0[0].xyzw, cb0[2].wzyx
+ret
+""");
+        module.Cb = CbResolver.Resolve(module, Array.Empty<string>(), null);
+        for (int row = 0; row < 4; row++)
+            module.Cb.RowExpr[(0, row)] = $"_Vectors[{row}]";
+
+        var program = HlslEmitter.Emit(module, standalone: true);
+        Assert.That(program.Hlsl, Does.Contain("float4 _Vectors[4] : packoffset(c0.x);"));
+        Assert.That(program.Reflection.Buffers.Single().Members.Single().IsArray, Is.True);
+    }
+
     private static string Merged(string vs, string ps)
     {
         var merged = ShaderLab.Merge(
@@ -69,6 +113,72 @@ ret
         Assert.That(program.Reflection.Buffers.Single(cb => cb.Register == 1).Members,
             Has.Some.Matches<ShaderRipper.Data.DxbcReflection.Member>(member =>
                 member.Name == "_Tint_cb1" && member.Offset == 16));
+    }
+
+    [Test]
+    public void PixelMaterialBufferIsNotPinnedToASyntheticSlotAfterStageMerge()
+    {
+        const string vs = """
+cbuffer VertexA : register(b0)
+{
+    float4 _Offset : packoffset(c0.x);
+};
+cbuffer VertexB : register(b1)
+{
+    float4 _Scale : packoffset(c0.x);
+};
+float4 vert() : SV_Position { return _Offset + _Scale; }
+""";
+        const string ps = """
+cbuffer UnityPerMaterial : register(b0)
+{
+    float _Size : packoffset(c2.y);
+    float _Feather : packoffset(c2.z);
+};
+float4 frag() : SV_Target { return _Size + _Feather; }
+""";
+        var pass = new ShaderLab.PassText
+        {
+            Vertex = new() { Entry = "vert", Hlsl = vs },
+            Fragment = new() { Entry = "frag", Hlsl = ps },
+        };
+        var sub = new ShaderLab.SubShaderText { Passes = { pass } };
+        string text = ShaderLab.Wrap("Test/Material", "", [sub], []);
+        Assert.That(text, Does.Contain("cbuffer UnityPerMaterial")
+            .And.Not.Contain("register(")
+            .And.Contain("float _Size : packoffset(c2.y);")
+            .And.Contain("float _Feather : packoffset(c2.z);")
+            .And.Contain("cbuffer VertexA")
+            .And.Contain("cbuffer VertexB"));
+    }
+
+    [Test]
+    public void TranslatedVariantsAndStandaloneKernelsLeaveResourceSlotsToCompiler()
+    {
+        const string body = """
+cbuffer Params : register(b3)
+{
+    float _Gain : packoffset(c1.z);
+};
+Texture2D _MainTex : register(t2);
+SamplerState sampler_MainTex : register(s1);
+RWTexture2D<float4> _Output : register(u0, space1);
+float4 vert() : SV_Position { return 0; }
+float4 frag() : SV_Target { return _Gain; }
+""";
+        var pass = new ShaderLab.PassText
+        {
+            Source = "GLSL",
+            Chains = [new ShaderLab.VariantChain { Bodies = [body] }],
+        };
+        var sub = new ShaderLab.SubShaderText { Passes = { pass } };
+        foreach (var text in new[] { ShaderLab.WithoutRegisterBindings(body), ShaderLab.Wrap("Test/Slots", "", [sub], []) })
+            Assert.That(text, Does.Not.Contain("register(")
+                .And.Contain("cbuffer Params")
+                .And.Contain("float _Gain : packoffset(c1.z);")
+                .And.Contain("Texture2D _MainTex;")
+                .And.Contain("SamplerState sampler_MainTex;")
+                .And.Contain("RWTexture2D<float4> _Output;"));
     }
 
     [Test]

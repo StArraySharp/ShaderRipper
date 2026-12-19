@@ -93,9 +93,6 @@ Export:
     --platform &lt;name|id&gt; read only this platform's slot (d3d11 / d3d9 / gles3 /
                      gles20 / openglcore / opengl / metal / vulkan / webgpu);
                      by default every slot with a translator is read
-    --strip-registers   drop the register bindings of translated ShaderLab
-                     (packoffset is kept; GLSL passes and standalone
-                     programs are untouched)
     --self-contained inline the engine declarations instead of #include
                      (compiles standalone; Unity will reject it on import)
 

@@ -52,7 +52,6 @@ namespace ShaderRipper
             // for a standalone d3dcompiler check, at the cost of a file Unity
             // will reject on import).
             if (opt.Has("--self-contained")) Emit.UnityIncludes.Enabled = false;
-            Emit.ShaderLab.StripRegisters = opt.Has("--strip-registers");
             Emit.ShaderLab.EmbedOriginal = opt.Has("--embed-original");
 
             // Resolve the command BEFORE the "too few arguments" test, so a
@@ -231,8 +230,9 @@ namespace ShaderRipper
         {
             var m = Module.Read(File.ReadAllText(path));
             var r = HlslEmitter.Emit(m);
-            if (outPath != null) File.WriteAllText(outPath, r.Hlsl);
-            else Console.Write(r.Hlsl);
+            var text = ShaderLab.WithoutRegisterBindings(r.Hlsl);
+            if (outPath != null) File.WriteAllText(outPath, text);
+            else Console.Write(text);
 
             Console.Error.WriteLine(Strings.F("AsmSummary", m.Profile, r.Instructions,
                                               r.Translated, r.Todo, m.ParseErrors));
@@ -712,7 +712,7 @@ namespace ShaderRipper
         private static int Glsl(string path, bool shaderLab)
         {
             var r = GlslTranslator.Translate(File.ReadAllText(path));
-            string text = r.Hlsl;
+            string text = shaderLab ? null : ShaderLab.WithoutRegisterBindings(r.Hlsl);
             if (shaderLab)
             {
                 // The GLSL translator already combines the stages into one body.
@@ -754,7 +754,7 @@ namespace ShaderRipper
                 string rel = Path.GetRelativePath(dir, f) + ".hlsl";
                 string dst = Path.Combine(outDir, rel);
                 Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-                File.WriteAllText(dst, r.Hlsl);
+                File.WriteAllText(dst, ShaderLab.WithoutRegisterBindings(r.Hlsl));
                 if (r.Todo == 0) ok++; else todo++;
             }
             // GLSL payloads go through their own translator, same output tree.
@@ -765,7 +765,7 @@ namespace ShaderRipper
                 string rel = Path.GetRelativePath(dir, f) + ".hlsl";
                 string dst = Path.Combine(outDir, rel);
                 Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-                File.WriteAllText(dst, g.Hlsl);
+                File.WriteAllText(dst, ShaderLab.WithoutRegisterBindings(g.Hlsl));
                 if (g.Todo == 0) ok++; else todo++;
             }
             Console.WriteLine(Strings.F("EmitAllSummary", ok, todo, outDir));

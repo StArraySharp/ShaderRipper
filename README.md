@@ -338,7 +338,6 @@ For more readable output, prefer game data that includes **GLES3 / OpenGLCore** 
 | `--no-incremental` | Translate every shader even when its output file is already current (default: keep the file and its `.shaderripper-cache.json` entry) |
 | `--overwrite` (alias `--clean`) | Empty the output directory first; only content this tool produced is removed |
 | `--self-contained` | Inline the engine declarations instead of `#include` (compiles standalone; Unity rejects it on import) |
-| `--strip-registers` | Drop the `: register(bN/tN/sN)` bindings from translated ShaderLab so Unity assigns slots itself (`packoffset` is kept; GLSL passes and standalone programs are untouched) |
 | `--quiet` / `--verbose` | Final tally only / per-file headings, structure and timings |
 | `--lang <en\|zh>` | UI language; follows the system UI language by default |
 | `--tmp-layouts <file\|dir>` / `--no-tmp-layout` / `--builtin-index <file>` | Name-table overrides (the embedded tables are used by default) |

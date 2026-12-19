@@ -2080,7 +2080,7 @@ namespace ShaderRipper.Game
 
                 var r = HlslEmitter.Emit(module);
                 s.Translated++;
-                collected?.Add((slot.BlobIndex, module.Stage, r.Hlsl));
+                collected?.Add((slot.BlobIndex, module.Stage, ShaderLab.WithoutRegisterBindings(r.Hlsl)));
 
                 if (programs || origAsm || dxbc != null)
                 {
@@ -2095,7 +2095,7 @@ namespace ShaderRipper.Game
                     // alone keeps just the disassembly it compares against.
                     if (programs)
                         File.WriteAllText(Path.Combine(dir, $"{slot.BlobIndex}_{module.Stage}.hlsl"),
-                                          emitted.Hlsl);
+                                          ShaderLab.WithoutRegisterBindings(emitted.Hlsl));
 
                     // The original disassembly, kept beside the translation so the two
                     // can be compared instruction for instruction.  It is the same text
@@ -2182,12 +2182,12 @@ namespace ShaderRipper.Game
                 s.Programs++;
                 if (string.IsNullOrWhiteSpace(r.Hlsl)) { s.Skipped++; continue; }
                 s.Translated++;
-                collected?.Add((bi, "glsl", r.Hlsl));
+                collected?.Add((bi, "glsl", ShaderLab.WithoutRegisterBindings(r.Hlsl)));
 
                 if (dir != null)
                 {
                     Directory.CreateDirectory(dir);
-                    File.WriteAllText(Path.Combine(dir, $"{bi}_glsl.hlsl"), r.Hlsl);
+                    File.WriteAllText(Path.Combine(dir, $"{bi}_glsl.hlsl"), ShaderLab.WithoutRegisterBindings(r.Hlsl));
 
                     // The original GLSL, kept beside the translation so the two can be
                     // compared: the translation is only as good as its agreement with
@@ -2412,7 +2412,7 @@ namespace ShaderRipper.Game
 
                 s.Translated++;
                 string stage = result.Stage ?? program.Stage ?? "ps";
-                collected?.Add((program.BlobIndex, stage, result.Hlsl));
+                collected?.Add((program.BlobIndex, stage, ShaderLab.WithoutRegisterBindings(result.Hlsl)));
 
                 if (dir != null)
                 {
@@ -2420,7 +2420,7 @@ namespace ShaderRipper.Game
                     {
                         Directory.CreateDirectory(dir);
                         File.WriteAllText(Path.Combine(dir, $"{program.BlobIndex}_{stage}.hlsl"),
-                                          result.Hlsl);
+                                          ShaderLab.WithoutRegisterBindings(result.Hlsl));
                         if (origAsm && request.Payload.Length > 0)
                             File.WriteAllBytes(
                                 Path.Combine(dir, $"{program.BlobIndex}_{stage}.orig.bin"),

@@ -1935,7 +1935,7 @@ namespace ShaderRipper.Emit
             };
             foreach (var m in members)
             {
-                if (m.IsArray)
+                if (m.IsArray && !m.Matrix)
                 {
                     int rows = Math.Max(m.Rows, 1);
                     refl.Members.Add(new Data.DxbcReflection.Member
@@ -3375,21 +3375,16 @@ namespace ShaderRipper.Emit
                     }
                     return true;
                 case "movc":
-                    // movc dst, cond, src1, src2 -> dst.i = cond.i ? src1.i : src2.i
-                    //
-                    // The select is PER COMPONENT.  Reading the condition with
-                    // Scalar() took lane x and applied it to every lane, so a
-                    // per-lane select silently became a broadcast -- a mask whose
-                    // lanes differ (a comparison over a vector) picked the same
-                    // branch four times.  HLSL's `?:` takes a vector condition
-                    // and fxc compiles it straight back to movc, so the whole
-                    // operand goes over.  A broadcast swizzle (`r1.xxxx`) still
-                    // compiles to the same `movc` as the old scalar spelling.
+                    // Only a replicated mask is scalar. Keep DXBC bit tests for both paths.
+                    var condition = a[1];
+                    if (condition.Swizzle is { Length: > 2 } conditionMask && conditionMask[0] == '.'
+                        && conditionMask.AsSpan(1).IndexOfAnyExcept(conditionMask[1]) < 0)
+                        condition = Clone(condition, conditionMask[..2]);
                     if (!ins.Saturate && a[0].Kind == RegKind.R && _intRegs.Contains(a[0].Index) &&
                         !a[2].Negate && !a[2].Abs && !a[3].Negate && !a[3].Abs)
-                        IntResult(ins, $"{ConditionBits(a[1])} ? {AsInt(a[2])} : {AsInt(a[3])}");
+                        IntResult(ins, $"{ConditionBits(condition)} ? {AsInt(a[2])} : {AsInt(a[3])}");
                     else
-                        Line($"{d} = {ConditionBits(a[1])} ? {Expr(a[2])} : {Expr(a[3])};");
+                        Line($"{d} = {ConditionBits(condition)} ? {Expr(a[2])} : {Expr(a[3])};");
                     return true;
 
                 case "add": Line($"{d} = {Expr(a[1])} + {Expr(a[2])};"); return true;

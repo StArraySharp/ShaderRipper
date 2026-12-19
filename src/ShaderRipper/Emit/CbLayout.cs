@@ -631,7 +631,8 @@ namespace ShaderRipper.Emit
                             // The rows beyond what this variant read are real buffer rows:
                             // they are Unity's own per-draw block, and the engine fills
                             // them whether or not this variant looks at them.
-                            bool matrix = UnityIncludes.IsMatrixMember(bas);
+                            bool matrix = UnityIncludes.IsMatrixMember(bas)
+                                || (matrixRows != null && matrixRows.TryGetValue(bas, out int reflectedRows) && reflectedRows == 4);
                             int len = matrix && baseRow >= 0 ? 4 : span;
                             bool fits = baseRow >= 0 &&
                                         (matrix || baseRow + len <= extent);

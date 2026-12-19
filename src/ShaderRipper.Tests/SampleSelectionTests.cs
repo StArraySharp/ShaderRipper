@@ -435,6 +435,26 @@ ret
             .And.Contain("t0.Load(int3(5, 6, 2)).y"));
     }
 
+    [Test]
+    public void DotProductsUseInstructionWidthForImplicitMasksAndLiteralVectors()
+    {
+        var result = HlslEmitter.Emit(Module.Read("""
+ps_4_0
+dcl_temps 2
+dcl_output o0.xyzw
+dp3 r1.x, r0.xyzx, l(0.300000, 0.590000, 0.110000, 9.000000)
+dp2 r1.y, r0, l(0.250000, 0.500000, 4.000000, 8.000000)
+dp3 r1.z, r0, r1
+movc o0.xyzw, r1.yyyy, r0.xyzw, r1.xyzw
+ret
+"""));
+        Assert.That(result.Missing, Is.Empty);
+        Assert.That(result.Hlsl, Does.Contain("dot(r0.xyz, float3(0.3f, 0.59f, 0.11f))")
+            .And.Contain("dot(r0.xy, float2(0.25f, 0.5f))")
+            .And.Contain("dot(r0.xyz, r1.xyz)")
+            .And.Contain("o0.xyzw = asuint(r1.y) ? r0.xyzw : r1.xyzw"));
+    }
+
     private const string MovcAsm = """
 ps_5_0
 dcl_globalFlags refactoringAllowed
@@ -453,7 +473,7 @@ ret
 
         Assert.That(hlsl, Does.Contain("r0.xyzw = asuint(r1.xyzw) ? r2.xyzw : r3.xyzw"));
         // A scalar condition would apply lane x to every component of the select.
-        Assert.That(hlsl, Does.Not.Contain("r1.x ?"));
+        Assert.That(hlsl, Does.Contain("r0.xy = asuint(r1.x) ? r2.zw : r3.xy"));
     }
 
     [Test]

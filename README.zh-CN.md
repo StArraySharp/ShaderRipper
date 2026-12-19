@@ -309,7 +309,6 @@ Windows / Linux 构建格式一致，APK 从 zip 内读取。
 | `--no-incremental` | 即使产物已是最新也重新翻译（默认保留产物和 `.shaderripper-cache.json` 里的记录） |
 | `--overwrite`（别名 `--clean`） | 写前清空输出目录，只清本工具自己产出的内容 |
 | `--self-contained` | 引擎声明直接内联，不用 `#include`（可独立编译，但 Unity 导入时会拒绝） |
-| `--strip-registers` | 移除翻译所得 ShaderLab 的 `: register(bN/tN/sN)` 绑定，让 Unity 自己分配槽位（保留 `packoffset`；GLSL 通道与独立程序不受影响） |
 | `--quiet` / `--verbose` | 只输出最后的总账 / 额外输出每个文件的标题、结构与耗时 |
 | `--lang <en\|zh>` | 界面语言，默认跟随系统 UI 语言 |
 | `--tmp-layouts <文件\|目录>` / `--no-tmp-layout` / `--builtin-index <文件>` | 名称表覆盖项（默认用内嵌的那份） |

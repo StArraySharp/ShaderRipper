@@ -24,24 +24,15 @@ namespace ShaderRipper.Emit
     /// </summary>
     internal static class ShaderLab
     {
-        /// <summary>
-        /// Drop the explicit <c>: register(bN/tN/sN)</c> bindings so Unity assigns
-        /// slots itself.
-        ///
-        /// A translated program carries the registers its backend happened to give
-        /// each resource, which is rarely the numbering the original source used and
-        /// never the numbering Unity's own property table expects.  Removing them lets
-        /// the engine lay the program out from the declared names instead, which is
-        /// what makes the file re-importable.  <c>packoffset</c> is kept either way:
-        /// that is the member layout, not the binding.
-        ///
-        /// GLSL passes keep their registers.  That route derives both the buffer
-        /// names and the register numbers from the same sequential walk, so the
-        /// numbers are the only thing tying a block to the slots the original
-        /// program used.
-        /// </summary>
-        public static bool StripRegisters;
-        private static readonly Regex RegisterBinding = new(@"\s*:\s*register\s*\([^)]*\)", RegexOptions.CultureInvariant);
+        // Register numbers are needed for merging stages and restoring names.
+        // Leave slot assignment to the compiler once those steps are complete.
+        private static readonly Regex RegisterBinding = new(
+            @"[ \t]*:\s*register\s*\(\s*[btsuc]\d+\s*(?:,\s*space\d+\s*)?\)",
+            RegexOptions.CultureInvariant);
+
+        internal static string WithoutRegisterBindings(string text) =>
+            text != null && text.Contains("register", StringComparison.Ordinal)
+                ? RegisterBinding.Replace(text, "") : text;
 
         /// <summary>
         /// Write each pass's original program text into the <c>.shader</c> as a
@@ -350,19 +341,6 @@ namespace ShaderRipper.Emit
                 return;
             }
 
-            if (!StripRegisters || p.Source == "GLSL")
-            {
-                AppendPassCore(sb, p, seenOriginals);
-                return;
-            }
-            var pass = new StringBuilder();
-            AppendPassCore(pass, p, seenOriginals);
-            sb.Append(RegisterBinding.Replace(pass.ToString(), ""));
-        }
-
-        private static void AppendPassCore(StringBuilder sb, PassText p,
-                                           Dictionary<string, int> seenOriginals = null)
-        {
             sb.Append("        Pass\n        {\n");
             if (!string.IsNullOrEmpty(p.Name)) sb.Append("            Name \"").Append(p.Name).Append("\"\n");
             if (p.Tags.Count > 0) sb.Append("            Tags { ").Append(Tags(p.Tags)).Append(" }\n");
@@ -497,7 +475,7 @@ namespace ShaderRipper.Emit
         private static void AppendBodyLine(StringBuilder sb, string line)
         {
             if (line.Length == 0) { sb.Append('\n'); return; }
-            sb.Append("            ").Append(line).Append('\n');
+            sb.Append("            ").Append(WithoutRegisterBindings(line)).Append('\n');
         }
 
         /// <summary>
